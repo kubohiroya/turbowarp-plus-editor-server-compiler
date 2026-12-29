@@ -1,0 +1,54 @@
+{
+  "name": "@kubohiroya/turbowarp-plus-editor-server-compiler",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A panel of TurboWarp Plus Editor that converts a project into a program for Cloudflare Workers",
+  "type": "module",
+  "license": "MPL-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kubohiroya/turbowarp-plus-editor-server-compiler.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kubohiroya/turbowarp-plus-editor-server-compiler/issues"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./src/styles.css"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "README.ja.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "npm run build && node --test test/*.test.ts",
+    "test:browser": "npm run build && node --test test/*.browser.ts",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/jsdom": "^21.1.7",
+    "@types/node": "^24.19.5",
+    "esbuild": "^0.25.12",
+    "jsdom": "^26.1.0",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "@kubohiroya/turbowarp-http-server": "https://codeload.github.com/kubohiroya/turbowarp-http-server/tar.gz/e24e47fa1213d1724c6708c55298385dca45794b",
+    "@turbowarp/jszip": "^3.12.0"
+  }
+}
