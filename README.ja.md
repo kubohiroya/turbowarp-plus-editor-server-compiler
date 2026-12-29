@@ -42,6 +42,8 @@ npm run typecheck && npm test
 npx playwright install chromium && npm run test:browser
 ```
 
-`turbowarp-http-server` の `/compiler` を含む版は、まだ npm にない。それまでは GitHub のコミットを固定して使い、誤って公開しないように `private` にしている。その版が公開されたら、依存を npm の版に替え、`private` を外してから、このパッケージを公開する。
+`turbowarp-http-server` の版は固定している。上げるときは、変換結果とパネルの表示を確かめる。
+
+公開するときは `package.json` の版を上げて main にマージし、`v<版>` のタグを付ける。検査のあと、GitHub Actions が npm に公開する。
 
 ライセンスは MPL-2.0。

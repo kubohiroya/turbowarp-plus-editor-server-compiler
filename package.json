@@ -1,7 +1,6 @@
 {
   "name": "@kubohiroya/turbowarp-plus-editor-server-compiler",
   "version": "0.1.0",
-  "private": true,
   "description": "A panel of TurboWarp Plus Editor that converts a project into a program for Cloudflare Workers",
   "type": "module",
   "license": "MPL-2.0",
@@ -48,7 +47,7 @@
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "@kubohiroya/turbowarp-http-server": "https://codeload.github.com/kubohiroya/turbowarp-http-server/tar.gz/e24e47fa1213d1724c6708c55298385dca45794b",
+    "@kubohiroya/turbowarp-http-server": "0.14.0",
     "@turbowarp/jszip": "^3.12.0"
   }
 }
