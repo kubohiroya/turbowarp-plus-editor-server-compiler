@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import type {AnyCompilerDiagnostic, CompileProjectResult} from '@kubohiroya/turbowarp-http-server/compiler';
 import {appNamePattern, defaultAppName, findBlock, readProject, type BlockPlace, type ServerCompilerVM} from './project.ts';
+import {compilerPackage, publishLinks, publishWorkflow, repositoryPage, workflowPath} from './publish.ts';
 import {explain, texts} from './text.ts';
 
 export interface ServerCompilerPorts {
@@ -37,6 +38,8 @@ export function mountServerCompiler(element: HTMLElement, {vm, locale = 'en', ti
     let converting = false;
     /** Counts the edits, to tell whether the result still belongs to the project. */
     let edits = 0;
+    /** Kept between conversions, but not saved. */
+    let repository = '';
 
     const make = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: Element, text = '', className = ''): HTMLElementTagNameMap[K] => {
         const child = document.createElement(tag);
@@ -104,6 +107,53 @@ export function mountServerCompiler(element: HTMLElement, {vm, locale = 'en', ti
         for (const diagnostic of diagnostics) showProblem(list, diagnostic);
     };
 
+    const showPublishing = (appName: string): void => {
+        make('h3', output, t.githubTitle);
+        make('p', output, t.githubIntro);
+        const field = make('div', output, '', 'field');
+        const repositoryLabel = make('label', field, t.repository);
+        const input = make('input', field);
+        input.id = repositoryLabel.htmlFor = `${id}-repository`;
+        input.value = repository;
+        input.placeholder = 'owner/repository';
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        const steps = make('ol', output, '', 'steps');
+        const link = (parent: Element, text: string, href?: string): HTMLAnchorElement => {
+            const anchor = make('a', parent, text);
+            anchor.target = '_blank';
+            anchor.rel = 'noopener noreferrer';
+            if (href) anchor.href = href;
+            return anchor;
+        };
+        make('li', steps, t.stepPush);
+        const token = make('li', steps, t.stepToken);
+        link(token, t.openToken, 'https://dash.cloudflare.com/profile/api-tokens');
+        const secretsStep = make('li', steps, t.stepSecrets);
+        const secrets = link(secretsStep, t.openSecrets);
+        const workflowStep = make('li', steps, t.stepWorkflow);
+        const workflow = link(workflowStep, t.openWorkflow);
+        const details = make('details', workflowStep);
+        make('summary', details, workflowPath);
+        const source = make('pre', details, publishWorkflow(appName));
+        source.tabIndex = 0;
+        source.setAttribute('aria-label', workflowPath);
+        const runs = link(make('li', steps, t.stepRuns), t.openRuns);
+        const showLinks = (): void => {
+            repository = input.value;
+            const page = repositoryPage(repository);
+            const links = page ? publishLinks(page, appName) : undefined;
+            // A link without an address cannot be followed, which shows that the repository is missing.
+            for (const [anchor, href] of [[secrets, links?.secrets], [workflow, links?.workflow], [runs, links?.runs]] as const) {
+                if (href) anchor.href = href;
+                else anchor.removeAttribute('href');
+            }
+            input.setAttribute('aria-invalid', String(repository.trim() !== '' && !page));
+        };
+        input.oninput = showLinks;
+        showLinks();
+    };
+
     const showFiles = (appName: string, {files, lock}: Converted): void => {
         make('h3', output, t.files);
         const row = make('div', output, '', 'files');
@@ -131,8 +181,10 @@ export function mountServerCompiler(element: HTMLElement, {vm, locale = 'en', ti
         };
         select.onchange = showSource;
         showSource();
+        showPublishing(appName);
+        make('h3', output, t.terminalTitle);
         make('p', output, t.next);
-        make('pre', output, `npx @kubohiroya/turbowarp-http-server deploy --directory ${appName}`, 'command');
+        make('pre', output, `npx ${compilerPackage} deploy --directory ${appName}`, 'command');
         if (lock.extensions.length === 0) return;
         const versions = lock.extensions.map(({packageName, packageVersion}) => `${packageName}@${packageVersion}`);
         make('small', output, `${t.versions}: ${versions.join(', ')}`);
@@ -175,6 +227,7 @@ export function mountServerCompiler(element: HTMLElement, {vm, locale = 'en', ti
     // Another project: its result would be mistaken for the one of the project on the screen.
     const loaded = (): void => {
         edits += 1;
+        repository = '';
         if (converting) return;
         status.textContent = stale.textContent = '';
         output.replaceChildren();
