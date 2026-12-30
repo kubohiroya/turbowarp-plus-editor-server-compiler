@@ -27,7 +27,20 @@ const en = {
     files: 'Generated files',
     file: 'File',
     download: 'Save as ZIP',
-    next: 'To publish it, unpack the ZIP and run this command in a terminal. It asks before it creates anything on Cloudflare.'
+    githubTitle: 'Publish from GitHub',
+    githubIntro: 'After this setup, GitHub converts and publishes the project whenever you push it. The keys of Cloudflare stay on GitHub; do not type them here.',
+    repository: 'Repository on GitHub',
+    stepPush: 'Save the project as a project folder at the top of the repository, and push it to the main branch.',
+    stepToken: 'Create an API token of Cloudflare from the template “Edit Cloudflare Workers”, and add the account permission “D1: Edit”.',
+    openToken: 'Open the API tokens of Cloudflare',
+    stepSecrets: 'Add two repository secrets on GitHub: CLOUDFLARE_API_TOKEN with the token, and CLOUDFLARE_ACCOUNT_ID with the ID of your account.',
+    openSecrets: 'Open the secrets of the repository',
+    stepWorkflow: 'Add this file to the main branch of the repository. This publishes the project, and replaces an application with the same name.',
+    openWorkflow: 'Add the file on GitHub',
+    stepRuns: 'See the result. The address of the application is at the end of the “Publish” step.',
+    openRuns: 'Open GitHub Actions',
+    terminalTitle: 'Publish from your computer',
+    next: 'Unpack the ZIP and run this command in a terminal. It asks before it creates anything on Cloudflare.'
 };
 
 type Texts = typeof en;
@@ -52,7 +65,20 @@ const ja: Texts = {
     files: 'できたファイル',
     file: 'ファイル',
     download: 'ZIP で保存',
-    next: '公開するには、ZIP を展開し、ターミナルで次のコマンドを実行します。Cloudflare に何かを作る前に、確認があります。'
+    githubTitle: 'GitHub から公開する',
+    githubIntro: '一度用意すると、作品をプッシュするたびに、GitHub が変換して公開します。Cloudflare の鍵は GitHub だけに登録し、ここには入力しないでください。',
+    repository: 'GitHub のリポジトリ',
+    stepPush: '作品を、リポジトリのいちばん上に作品フォルダとして保存し、main ブランチにプッシュします。',
+    stepToken: 'Cloudflare の API トークンを、テンプレート「Edit Cloudflare Workers」から作ります。アカウントの権限「D1: 編集」も加えます。',
+    openToken: 'Cloudflare の API トークンを開く',
+    stepSecrets: 'GitHub のリポジトリのシークレットに、CLOUDFLARE_API_TOKEN（トークン）と CLOUDFLARE_ACCOUNT_ID（アカウントの ID）を登録します。',
+    openSecrets: 'リポジトリのシークレットを開く',
+    stepWorkflow: 'リポジトリの main ブランチに、次のファイルを加えます。加えると作品が公開され、同じ名前のアプリがあれば置き換えます。',
+    openWorkflow: 'GitHub でファイルを加える',
+    stepRuns: '結果を確かめます。アプリのアドレスは「Publish」の最後に出ます。',
+    openRuns: 'GitHub Actions を開く',
+    terminalTitle: '自分のコンピューターから公開する',
+    next: 'ZIP を展開し、ターミナルで次のコマンドを実行します。Cloudflare に何かを作る前に、確認があります。'
 };
 
 export const isJapanese = (locale: string): boolean => /^ja(?:-|$)/i.test(locale);

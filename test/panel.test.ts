@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import {afterEach, test} from 'node:test';
+import {readFile} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
+import {parse} from 'yaml';
 import {defaultAppName, mountServerCompiler, serverCompilerTitle, type BlockPlace} from '../src/index.ts';
+import {compilerPackage, publishWorkflow, repositoryPage} from '../src/publish.ts';
 import {fakeVM, helloProject, KVS, type Project} from './project.ts';
 
 const cleanups: Array<() => void> = [];
@@ -146,4 +149,55 @@ test('suggests a name that Cloudflare accepts', () => {
     assert.equal(defaultAppName('Café 2'), 'cafe-2');
     assert.equal(defaultAppName(`${'a'.repeat(54)} b`), 'a'.repeat(54));
     assert.equal(serverCompilerTitle('ja-Hira'), 'サーバー用プログラム');
+});
+
+test('leads to the pages of GitHub that publish the project', async () => {
+    const view = open(helloProject(), {title: 'Hello'});
+    await view.panel.convert();
+    const link = (text: string) => [...view.main.querySelectorAll('a')].find(item => item.textContent === text)!;
+    const repository = () => view.main.querySelector<HTMLInputElement>('input[placeholder]')!;
+    const type = (text: string) => {
+        repository().value = text;
+        repository().dispatchEvent(new view.main.ownerDocument.defaultView!.Event('input'));
+    };
+    assert.equal(link('GitHub でファイルを加える').hasAttribute('href'), false, 'no repository yet');
+
+    type('someone/board');
+    assert.equal(link('リポジトリのシークレットを開く').href, 'https://github.com/someone/board/settings/secrets/actions');
+    const add = new URL(link('GitHub でファイルを加える').href);
+    assert.equal(add.origin + add.pathname, 'https://github.com/someone/board/new/main');
+    assert.equal(add.searchParams.get('filename'), '.github/workflows/publish-server.yml');
+    assert.equal(add.searchParams.get('value'), publishWorkflow('hello'));
+
+    await view.panel.convert();
+    assert.equal(repository().value, 'someone/board', 'the repository outlives a conversion');
+    type('https://example.com/someone/board');
+    assert.equal(repository().getAttribute('aria-invalid'), 'true');
+    assert.equal(link('GitHub Actions を開く').hasAttribute('href'), false);
+
+    view.runtime.emit('PROJECT_LOADED');
+    await view.panel.convert();
+    assert.equal(repository().value, '', 'another project has another repository');
+});
+
+test('reads the usual ways to write a repository', () => {
+    for (const text of ['a-b/c.d', ' https://github.com/a-b/c.d ', 'https://github.com/a-b/c.d.git', 'git@github.com:a-b/c.d.git', 'https://github.com/a-b/c.d/']) {
+        assert.equal(repositoryPage(text), 'https://github.com/a-b/c.d', text);
+    }
+    for (const text of ['', 'a', 'a/..', 'a/b/c', 'http://github.com/a/b', 'https://github.com.example.com/a/b', 'a/b?x', 'javascript:a/b']) {
+        assert.equal(repositoryPage(text), undefined, text);
+    }
+});
+
+test('the workflow converts with the compiler of the panel, and only publishing sees the keys', async () => {
+    const {dependencies} = JSON.parse(await readFile('package.json', 'utf8'));
+    assert.equal(compilerPackage, `@kubohiroya/turbowarp-http-server@${dependencies['@kubohiroya/turbowarp-http-server']}`);
+    const workflow = parse(publishWorkflow('my-app'));
+    assert.deepEqual(workflow.permissions, {contents: 'read'});
+    assert.deepEqual(workflow.on.push.branches, ['main']);
+    assert.equal(workflow.jobs.publish.env.APP, 'my-app');
+    const steps = workflow.jobs.publish.steps as Array<{name?: string}>;
+    assert.deepEqual(steps.filter(step => JSON.stringify(step).includes('secrets.')).map(({name}) => name), ['Publish']);
+    // Names that YAML could take for a number or a boolean.
+    for (const name of ['1e3', 'true', '0x1']) assert.equal(parse(publishWorkflow(name)).jobs.publish.env.APP, name);
 });

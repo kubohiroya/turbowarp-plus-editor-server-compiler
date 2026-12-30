@@ -22,3 +22,11 @@
 .tw-server-compiler code{overflow-wrap:anywhere}
 .tw-server-compiler pre{margin:.5rem 0;padding:.6rem;max-block-size:20rem;overflow:auto;border-radius:5px;background:#7c879d22;font:12px/1.5 ui-monospace,monospace}
 .tw-server-compiler .tw-server-compiler__command{white-space:pre-wrap;overflow-wrap:anywhere}
+.tw-server-compiler__field{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem}
+.tw-server-compiler input[aria-invalid=true]{border-color:#d92d20}
+.tw-server-compiler__steps{margin:.75rem 0;padding-inline-start:1.5rem}
+.tw-server-compiler__steps li{margin-block-end:.75rem}
+.tw-server-compiler__steps a{display:block;inline-size:fit-content;color:inherit;font-weight:600}
+.tw-server-compiler__steps a:not([href]){opacity:.55}
+.tw-server-compiler :is(a,summary):focus-visible{outline:3px solid #2e90fa;outline-offset:2px}
+.tw-server-compiler summary{cursor:pointer;overflow-wrap:anywhere}

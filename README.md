@@ -9,7 +9,16 @@ A panel that converts the scripts of the project open in TurboWarp Plus Editor t
 1. Type a name for the application and press “Convert”.
 2. Blocks that cannot be converted are listed with the reason and their sprite. “Show the block” goes to the block.
 3. After a conversion, look at the generated files and press “Save as ZIP”.
-4. Unpack the ZIP and run the command shown in a terminal to publish it on Cloudflare.
+4. Publish it in one of two ways.
+   - **From GitHub**: enter the repository and follow the steps shown: store an API token of Cloudflare in the secrets of GitHub and add a file for GitHub Actions. From then on, GitHub converts and publishes the project whenever the project folder is pushed to main.
+   - **From your computer**: unpack the ZIP and run the command shown in a terminal.
+
+When publishing from GitHub:
+
+- The project folder is at the top of the repository. The generated files do not have to be in the repository.
+- An application with the same name is replaced without asking. To change the name, change `APP` in the file on GitHub.
+- The branch is main. For another one, change `branches` in the file.
+- An application that checks sign-ins needs settings for its first deployment. Publish it once from your computer with `--secrets-file`.
 
 - The conversion stays in the browser. The project is not sent or published, and the panel handles no Cloudflare keys.
 - When the project changes after a conversion, the panel asks to convert again.
@@ -42,7 +51,7 @@ npm run typecheck && npm test
 npx playwright install chromium && npm run test:browser
 ```
 
-The version of `turbowarp-http-server` is pinned. When raising it, check the converted output and what the panel shows.
+The version of `turbowarp-http-server` is pinned. When raising it, raise it in `src/publish.ts` too, and check the converted output and what the panel shows.
 
 To release, raise the version in `package.json`, merge it into main and add the tag `v<version>`. GitHub Actions runs the checks and publishes to npm.
 
