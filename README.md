@@ -42,6 +42,8 @@ npm run typecheck && npm test
 npx playwright install chromium && npm run test:browser
 ```
 
-No npm release of `turbowarp-http-server` has `/compiler` yet. Until then this package pins a commit on GitHub, and is `private` so that it is not published by mistake. Before its first release, depend on the npm version and remove `private`.
+The version of `turbowarp-http-server` is pinned. When raising it, check the converted output and what the panel shows.
+
+To release, raise the version in `package.json`, merge it into main and add the tag `v<version>`. GitHub Actions runs the checks and publishes to npm.
 
 The license is MPL-2.0.
