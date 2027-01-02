@@ -5,7 +5,7 @@ import {JSDOM} from 'jsdom';
 import {parse} from 'yaml';
 import {defaultAppName, mountServerCompiler, serverCompilerTitle, type BlockPlace} from '../src/index.ts';
 import {compilerPackage, publishWorkflow, repositoryPage} from '../src/publish.ts';
-import {fakeVM, helloProject, KVS, type Project} from './project.ts';
+import {fakeVM, helloProject, KVS, tryProject, type Project} from './project.ts';
 
 const cleanups: Array<() => void> = [];
 afterEach(() => {for (const cleanup of cleanups.splice(0)) cleanup();});
@@ -41,6 +41,19 @@ test('converts the open project and shows its files', async () => {
     view.select()!.value = 'package.json';
     view.select()!.dispatchEvent(new view.main.ownerDocument.defaultView!.Event('change'));
     assert.equal(JSON.parse(view.query('pre')!.textContent!).name, 'message-board');
+});
+
+test('converts `try` and `throw` of Named Functions', async () => {
+    const view = open(tryProject());
+    await view.panel.convert();
+    assert.equal(view.status(), '変換できました。', view.main.textContent!);
+    assert.match(view.main.textContent!, /turbowarp-named-functions@0\.36\.1/);
+    const code = [...view.select()!.options].map(({value}) => {
+        view.select()!.value = value;
+        view.select()!.dispatchEvent(new view.main.ownerDocument.defaultView!.Event('change'));
+        return view.query('pre')!.textContent!;
+    }).join('\n');
+    assert.match(code, /out of stock/);
 });
 
 test('reads the project with the block ids of the screen', async () => {
