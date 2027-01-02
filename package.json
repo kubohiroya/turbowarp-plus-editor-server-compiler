@@ -1,6 +1,6 @@
 {
   "name": "@kubohiroya/turbowarp-plus-editor-server-compiler",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "A panel of TurboWarp Plus Editor that converts a project into a program for Cloudflare Workers",
   "type": "module",
   "license": "MPL-2.0",
@@ -48,7 +48,7 @@
     "yaml": "^2.9.1"
   },
   "dependencies": {
-    "@kubohiroya/turbowarp-http-server": "0.14.5",
+    "@kubohiroya/turbowarp-http-server": "0.14.12",
     "@turbowarp/jszip": "^3.12.0"
   }
 }
