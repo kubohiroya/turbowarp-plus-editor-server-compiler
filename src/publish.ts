@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 /** The tools of the generated workflow. The first one is the compiler of this panel; a test compares them. */
-export const compilerPackage = '@kubohiroya/turbowarp-http-server@0.14.12';
+export const compilerPackage = '@kubohiroya/turbowarp-http-server@0.14.13';
 const sourcePackage = '@kubohiroya/sb3-toolchain@0.41.0';
 
 export const workflowPath = '.github/workflows/publish-server.yml';
