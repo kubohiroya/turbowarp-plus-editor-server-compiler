@@ -110,6 +110,7 @@ const japaneseProblems: Record<string, string> = {
     TW2_MISSING_REPORTER: '空いている欄があります。値のブロックを入れてください。',
     TW2_LOOP_BOUND_INVALID: '繰り返す回数は、0 から 1000 までの整数を直接入力してください。',
     TW2_LOOP_NESTING_EXCEEDED: '繰り返しの中の繰り返しが深すぎます。',
+    TW2_LOOP_JUMP_CONTEXT_REQUIRED: '「繰り返しを抜ける」と「次の回へ進む」は、「制御」の繰り返しの中で使ってください。ほかの拡張の繰り返しからは抜けられません。',
     TW2_DYNAMIC_STATUS: '応答の番号は、100 から 599 までの整数を直接入力してください。',
     TW2_DYNAMIC_LOOKUP_NAME: '調べる項目の名前は、文字を直接入力してください。',
     TW2_UNSAFE_HEADER: 'このヘッダーは、自分では設定できません。',

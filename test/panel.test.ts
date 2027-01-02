@@ -43,17 +43,25 @@ test('converts the open project and shows its files', async () => {
     assert.equal(JSON.parse(view.query('pre')!.textContent!).name, 'message-board');
 });
 
-test('converts `try` and `throw` of Named Functions', async () => {
+test('converts `try`, `throw` and `break` of Named Functions', async () => {
     const view = open(tryProject());
     await view.panel.convert();
     assert.equal(view.status(), '変換できました。', view.main.textContent!);
-    assert.match(view.main.textContent!, /turbowarp-named-functions@0\.36\.1/);
+    assert.match(view.main.textContent!, /turbowarp-named-functions@0\.36\.2/);
     const code = [...view.select()!.options].map(({value}) => {
         view.select()!.value = value;
         view.select()!.dispatchEvent(new view.main.ownerDocument.defaultView!.Event('change'));
         return view.query('pre')!.textContent!;
     }).join('\n');
     assert.match(code, /out of stock/);
+    assert.match(code, /loop-jump/);
+});
+
+test('explains a `break` that has no loop to leave', async () => {
+    const view = open(tryProject(true));
+    await view.panel.convert();
+    assert.equal(view.status(), '変換できないところが 1 件あります。');
+    assert.match(view.query('li')!.textContent!, /「繰り返しを抜ける」と「次の回へ進む」は、「制御」の繰り返しの中で/);
 });
 
 test('reads the project with the block ids of the screen', async () => {
